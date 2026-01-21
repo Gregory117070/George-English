@@ -1,0 +1,898 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aprende Verbos con Jorge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #43cea2 0%, #185a9d 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .avatar {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+        
+        .avatar-circle {
+            width: 100%;
+            height: 100%;
+            background: #f0d5b8;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            border: 4px solid #185a9d;
+        }
+        
+        .hair {
+            position: absolute;
+            top: 0;
+            left: 20%;
+            width: 60%;
+            height: 40%;
+            background: #2c3e50;
+            border-radius: 50% 50% 0 0;
+        }
+        
+        .eyes {
+            position: absolute;
+            top: 45%;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+        }
+        
+        .eye {
+            width: 12px;
+            height: 12px;
+            background: #000;
+            border-radius: 50%;
+        }
+        
+        .mouth {
+            position: absolute;
+            top: 65%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 5px;
+            border: 2px solid #c44;
+            background: #c44;
+            border-radius: 10px;
+            transition: all 0.1s;
+        }
+        
+        .avatar-circle.talking .mouth {
+            animation: talk 0.2s infinite;
+        }
+
+        @keyframes talk {
+            0%, 100% { height: 5px; border-radius: 10px; }
+            50% { height: 15px; border-radius: 50%; }
+        }
+        
+        .score {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .score-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .checkmark { color: #22c55e; }
+        .cross { color: #ef4444; }
+        
+        .greeting {
+            background: #334155;
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 20px 0;
+            font-size: 18px;
+        }
+
+        .audio-text {
+            display: block;
+            font-size: 14px;
+            color: #94a3b8;
+            margin-top: 10px;
+            font-style: italic;
+        }
+        
+        .btn-primary {
+            width: 100%;
+            padding: 18px;
+            background: #185a9d;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .btn-primary:hover {
+            background: #144272;
+            transform: translateY(-2px);
+        }
+        
+        .verb-section, .practice-section {
+            display: none;
+        }
+        
+        .verb-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .verb-tab {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+        }
+        
+        .verb-tab.active {
+            color: #185a9d;
+            border-bottom-color: #185a9d;
+        }
+        
+        .verb-content {
+            background: #f8fafc;
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            max-height: 450px;
+            overflow-y: auto;
+        }
+        
+        .verb-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .verb-table th {
+            background: #185a9d;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        
+        .verb-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .verb-table tr:hover {
+            background-color: #f1f5f9;
+        }
+        
+        .pronunciation {
+            cursor: pointer;
+            color: #185a9d;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .pronunciation:hover {
+            text-decoration: underline;
+        }
+        
+        .question-audio {
+            background: #dbeafe;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #3b82f6;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .question-audio:hover {
+            background-color: #bfdbfe;
+        }
+        
+        .option {
+            padding: 15px 20px;
+            background: white;
+            border: 2px solid #cbd5e1;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: all 0.2s;
+        }
+        
+        .option:hover { 
+            border-color: #185a9d; 
+            background-color: #f0f9ff;
+        }
+        
+        .option.correct { 
+            background: #dcfce7; 
+            border-color: #22c55e; 
+        }
+        
+        .option.incorrect { 
+            background: #fee2e2; 
+            border-color: #ef4444; 
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .btn-next {
+            width: 100%;
+            padding: 15px;
+            background: #22c55e;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            cursor: pointer;
+            display: none;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-next:hover {
+            background-color: #16a34a;
+        }
+
+        .btn-back {
+            width: 100%;
+            padding: 10px;
+            background: #64748b;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            margin-top: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-back:hover {
+            background-color: #475569;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background-color: #e2e8f0;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: #185a9d;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .result-container {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .result-title {
+            font-size: 24px;
+            color: #334155;
+            margin-bottom: 20px;
+        }
+        
+        .result-score {
+            font-size: 48px;
+            font-weight: bold;
+            color: #185a9d;
+            margin-bottom: 20px;
+        }
+        
+        .result-message {
+            font-size: 18px;
+            color: #64748b;
+            margin-bottom: 30px;
+        }
+        
+        .verb-count {
+            text-align: center;
+            color: #64748b;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="welcome-screen">
+            <div class="avatar">
+                <div class="avatar-circle" id="jorge-avatar">
+                    <div class="hair"></div>
+                    <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
+                    <div class="mouth"></div>
+                </div>
+            </div>
+            
+            <div class="score">
+                <div class="score-item"><span class="checkmark">✓</span><span id="correct-count">0</span></div>
+                <div class="score-item"><span class="cross">✗</span><span id="incorrect-count">0</span></div>
+            </div>
+            
+            <div class="greeting">
+                ¡Hola! Soy Jorge Ñañez. Hoy aprenderemos los verbos en inglés.
+                <span class="audio-text">🎧 "Hello! I am Jorge Ñañez. Today we will learn English verbs."</span>
+            </div>
+            <button class="btn-primary" onclick="showVerbs()">Ver Verbos</button>
+        </div>
+
+        <div id="verb-screen" class="verb-section">
+            <h2 style="text-align: center; color: #185a9d; margin-bottom: 20px;">Verbos en Inglés</h2>
+            
+            <div class="verb-tabs">
+                <button class="verb-tab active" onclick="showVerbType('regular')">Verbos Regulares</button>
+                <button class="verb-tab" onclick="showVerbType('irregular')">Verbos Irregulares</button>
+            </div>
+            
+            <div id="regular-verbs" class="verb-content">
+                <div class="verb-count">50 verbos regulares</div>
+                <table class="verb-table">
+                    <thead>
+                        <tr>
+                            <th>Infinitivo</th>
+                            <th>Pasado Simple</th>
+                            <th>Pasado Participio</th>
+                            <th>Traducción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="regular-verbs-list"></tbody>
+                </table>
+            </div>
+            
+            <div id="irregular-verbs" class="verb-content" style="display: none;">
+                <div class="verb-count">50 verbos irregulares</div>
+                <table class="verb-table">
+                    <thead>
+                        <tr>
+                            <th>Infinitivo</th>
+                            <th>Pasado Simple</th>
+                            <th>Pasado Participio</th>
+                            <th>Traducción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="irregular-verbs-list"></tbody>
+                </table>
+            </div>
+            
+            <button class="btn-primary" onclick="startPractice()">Comenzar Práctica</button>
+            <button class="btn-back" onclick="location.reload()">Inicio</button>
+        </div>
+
+        <div id="practice-screen" class="practice-section">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div id="progress" style="text-align:center; margin-bottom:10px;"></div>
+            <div id="question-container"></div>
+            <button class="btn-next" id="next-btn" onclick="nextQuestion()">Siguiente Pregunta</button>
+        </div>
+        
+        <div id="result-screen" class="practice-section">
+            <div class="result-container">
+                <div class="result-title">¡Has completado el cuestionario!</div>
+                <div class="result-score" id="final-score"></div>
+                <div class="result-message" id="result-message"></div>
+                <button class="btn-primary" onclick="location.reload()">Volver al Inicio</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const regularVerbs = [
+            {infinitive: "accept", past: "accepted", participle: "accepted", translation: "aceptar", pronunciation: "əkˈsept"},
+            {infinitive: "answer", past: "answered", participle: "answered", translation: "responder", pronunciation: "ˈɑːnsə"},
+            {infinitive: "ask", past: "asked", participle: "asked", translation: "preguntar", pronunciation: "ɑːsk"},
+            {infinitive: "believe", past: "believed", participle: "believed", translation: "creer", pronunciation: "bɪˈliːv"},
+            {infinitive: "call", past: "called", participle: "called", translation: "llamar", pronunciation: "kɔːl"},
+            {infinitive: "change", past: "changed", participle: "changed", translation: "cambiar", pronunciation: "tʃeɪndʒ"},
+            {infinitive: "clean", past: "cleaned", participle: "cleaned", translation: "limpiar", pronunciation: "kliːn"},
+            {infinitive: "close", past: "closed", participle: "closed", translation: "cerrar", pronunciation: "kləʊz"},
+            {infinitive: "cook", past: "cooked", participle: "cooked", translation: "cocinar", pronunciation: "kʊk"},
+            {infinitive: "dance", past: "danced", participle: "danced", translation: "bailar", pronunciation: "dɑːns"},
+            {infinitive: "decide", past: "decided", participle: "decided", translation: "decidir", pronunciation: "dɪˈsaɪd"},
+            {infinitive: "dream", past: "dreamed", participle: "dreamed", translation: "soñar", pronunciation: "driːm"},
+            {infinitive: "dress", past: "dressed", participle: "dressed", translation: "vestir", pronunciation: "dres"},
+            {infinitive: "enjoy", past: "enjoyed", participle: "enjoyed", translation: "disfrutar", pronunciation: "ɪnˈdʒɔɪ"},
+            {infinitive: "explain", past: "explained", participle: "explained", translation: "explicar", pronunciation: "ɪkˈspleɪn"},
+            {infinitive: "finish", past: "finished", participle: "finished", translation: "terminar", pronunciation: "ˈfɪnɪʃ"},
+            {infinitive: "follow", past: "followed", participle: "followed", translation: "seguir", pronunciation: "ˈfɒləʊ"},
+            {infinitive: "help", past: "helped", participle: "helped", translation: "ayudar", pronunciation: "help"},
+            {infinitive: "hope", past: "hoped", participle: "hoped", translation: "esperar", pronunciation: "həʊp"},
+            {infinitive: "join", past: "joined", participle: "joined", translation: "unirse", pronunciation: "dʒɔɪn"},
+            {infinitive: "jump", past: "jumped", participle: "jumped", translation: "saltar", pronunciation: "dʒʌmp"},
+            {infinitive: "laugh", past: "laughed", participle: "laughed", translation: "reír", pronunciation: "lɑːf"},
+            {infinitive: "learn", past: "learned", participle: "learned", translation: "aprender", pronunciation: "lɜːn"},
+            {infinitive: "listen", past: "listened", participle: "listened", translation: "escuchar", pronunciation: "ˈlɪsən"},
+            {infinitive: "live", past: "lived", participle: "lived", translation: "vivir", pronunciation: "lɪv"},
+            {infinitive: "look", past: "looked", participle: "looked", translation: "mirar", pronunciation: "lʊk"},
+            {infinitive: "love", past: "loved", participle: "loved", translation: "amar", pronunciation: "lʌv"},
+            {infinitive: "move", past: "moved", participle: "moved", translation: "mover", pronunciation: "muːv"},
+            {infinitive: "need", past: "needed", participle: "needed", translation: "necesitar", pronunciation: "niːd"},
+            {infinitive: "open", past: "opened", participle: "opened", translation: "abrir", pronunciation: "ˈəʊpən"},
+            {infinitive: "paint", past: "painted", participle: "painted", translation: "pintar", pronunciation: "peɪnt"},
+            {infinitive: "park", past: "parked", participle: "parked", translation: "estacionar", pronunciation: "pɑːk"},
+            {infinitive: "play", past: "played", participle: "played", translation: "jugar", pronunciation: "pleɪ"},
+            {infinitive: "rain", past: "rained", participle: "rained", translation: "llover", pronunciation: "reɪn"},
+            {infinitive: "relax", past: "relaxed", participle: "relaxed", translation: "relajarse", pronunciation: "rɪˈlæks"},
+            {infinitive: "remember", past: "remembered", participle: "remembered", translation: "recordar", pronunciation: "rɪˈmembə"},
+            {infinitive: "repeat", past: "repeated", participle: "repeated", translation: "repetir", pronunciation: "rɪˈpiːt"},
+            {infinitive: "return", past: "returned", participle: "returned", translation: "regresar", pronunciation: "rɪˈtɜːn"},
+            {infinitive: "search", past: "searched", participle: "searched", translation: "buscar", pronunciation: "sɜːtʃ"},
+            {infinitive: "smile", past: "smiled", participle: "smiled", translation: "sonreír", pronunciation: "smaɪl"},
+            {infinitive: "snow", past: "snowed", participle: "snowed", translation: "nevar", pronunciation: "snəʊ"},
+            {infinitive: "start", past: "started", participle: "started", translation: "empezar", pronunciation: "stɑːt"},
+            {infinitive: "stay", past: "stayed", participle: "stayed", translation: "quedarse", pronunciation: "steɪ"},
+            {infinitive: "stop", past: "stopped", participle: "stopped", translation: "parar", pronunciation: "stɒp"},
+            {infinitive: "study", past: "studied", participle: "studied", translation: "estudiar", pronunciation: "ˈstʌdi"},
+            {infinitive: "talk", past: "talked", participle: "talked", translation: "hablar", pronunciation: "tɔːk"},
+            {infinitive: "travel", past: "traveled", participle: "traveled", translation: "viajar", pronunciation: "ˈtrævəl"},
+            {infinitive: "visit", past: "visited", participle: "visited", translation: "visitar", pronunciation: "ˈvɪzɪt"},
+            {infinitive: "wait", past: "waited", participle: "waited", translation: "esperar", pronunciation: "weɪt"},
+            {infinitive: "walk", past: "walked", participle: "walked", translation: "caminar", pronunciation: "wɔːk"},
+            {infinitive: "want", past: "wanted", participle: "wanted", translation: "querer", pronunciation: "wɒnt"},
+            {infinitive: "watch", past: "watched", participle: "watched", translation: "ver/mirar", pronunciation: "wɒtʃ"},
+            {infinitive: "work", past: "worked", participle: "worked", translation: "trabajar", pronunciation: "wɜːk"},
+            {infinitive: "worry", past: "worried", participle: "worried", translation: "preocuparse", pronunciation: "ˈwʌri"}
+        ];
+
+        const irregularVerbs = [
+            {infinitive: "be", past: "was/were", participle: "been", translation: "ser/estar", pronunciation: "biː"},
+            {infinitive: "begin", past: "began", participle: "begun", translation: "empezar", pronunciation: "bɪˈɡɪn"},
+            {infinitive: "break", past: "broke", participle: "broken", translation: "romper", pronunciation: "breɪk"},
+            {infinitive: "bring", past: "brought", participle: "brought", translation: "traer", pronunciation: "brɔːt"},
+            {infinitive: "build", past: "built", participle: "built", translation: "construir", pronunciation: "bɪlt"},
+            {infinitive: "buy", past: "bought", participle: "bought", translation: "comprar", pronunciation: "bɔːt"},
+            {infinitive: "catch", past: "caught", participle: "caught", translation: "atrapar", pronunciation: "kɔːt"},
+            {infinitive: "choose", past: "chose", participle: "chosen", translation: "elegir", pronunciation: "tʃuːz"},
+            {infinitive: "come", past: "came", participle: "come", translation: "venir", pronunciation: "kʌm"},
+            {infinitive: "cost", past: "cost", participle: "cost", translation: "costar", pronunciation: "kɒst"},
+            {infinitive: "cut", past: "cut", participle: "cut", translation: "cortar", pronunciation: "kʌt"},
+            {infinitive: "dig", past: "dug", participle: "dug", translation: "cavar", pronunciation: "dɪɡ"},
+            {infinitive: "do", past: "did", participle: "done", translation: "hacer", pronunciation: "duː"},
+            {infinitive: "draw", past: "drew", participle: "drawn", translation: "dibujar", pronunciation: "drɔː"},
+            {infinitive: "drink", past: "drank", participle: "drunk", translation: "beber", pronunciation: "drɪŋk"},
+            {infinitive: "drive", past: "drove", participle: "driven", translation: "conducir", pronunciation: "draɪv"},
+            {infinitive: "eat", past: "ate", participle: "eaten", translation: "comer", pronunciation: "iːt"},
+            {infinitive: "fall", past: "fell", participle: "fallen", translation: "caer", pronunciation: "fɔːl"},
+            {infinitive: "feel", past: "felt", participle: "felt", translation: "sentir", pronunciation: "fiːl"},
+            {infinitive: "fight", past: "fought", participle: "fought", translation: "pelear", pronunciation: "faɪt"},
+            {infinitive: "find", past: "found", participle: "found", translation: "encontrar", pronunciation: "faʊnd"},
+            {infinitive: "fly", past: "flew", participle: "flown", translation: "volar", pronunciation: "flaɪ"},
+            {infinitive: "forget", past: "forgot", participle: "forgotten", translation: "olvidar", pronunciation: "fəˈɡet"},
+            {infinitive: "forgive", past: "forgave", participle: "forgiven", translation: "perdonar", pronunciation: "fəˈɡɪv"},
+            {infinitive: "freeze", past: "froze", participle: "frozen", translation: "congelar", pronunciation: "friːz"},
+            {infinitive: "get", past: "got", participle: "got/gotten", translation: "conseguir", pronunciation: "ɡet"},
+            {infinitive: "give", past: "gave", participle: "given", translation: "dar", pronunciation: "ɡɪv"},
+            {infinitive: "go", past: "went", participle: "gone", translation: "ir", pronunciation: "ɡəʊ"},
+            {infinitive: "grow", past: "grew", participle: "grown", translation: "crecer", pronunciation: "ɡrəʊ"},
+            {infinitive: "hang", past: "hung", participle: "hung", translation: "colgar", pronunciation: "hæŋ"},
+            {infinitive: "have", past: "had", participle: "had", translation: "tener/haber", pronunciation: "hæv"},
+            {infinitive: "hear", past: "heard", participle: "heard", translation: "oír", pronunciation: "hɪə"},
+            {infinitive: "hide", past: "hid", participle: "hidden", translation: "esconder", pronunciation: "haɪd"},
+            {infinitive: "hit", past: "hit", participle: "hit", translation: "golpear", pronunciation: "hɪt"},
+            {infinitive: "hold", past: "held", participle: "held", translation: "sostener", pronunciation: "həʊld"},
+            {infinitive: "hurt", past: "hurt", participle: "hurt", translation: "herir", pronunciation: "hɜːt"},
+            {infinitive: "keep", past: "kept", participle: "kept", translation: "mantener", pronunciation: "kiːp"},
+            {infinitive: "know", past: "knew", participle: "known", translation: "saber/conocer", pronunciation: "nəʊ"},
+            {infinitive: "lay", past: "laid", participle: "laid", translation: "poner/colocar", pronunciation: "leɪ"},
+            {infinitive: "lead", past: "led", participle: "led", translation: "liderar", pronunciation: "liːd"},
+            {infinitive: "leave", past: "left", participle: "left", translation: "dejar/salir", pronunciation: "liːv"},
+            {infinitive: "lend", past: "lent", participle: "lent", translation: "prestar", pronunciation: "lend"},
+            {infinitive: "let", past: "let", participle: "let", translation: "dejar/permitir", pronunciation: "let"},
+            {infinitive: "lie", past: "lay", participle: "lain", translation: "estar acostado", pronunciation: "laɪ"},
+            {infinitive: "lose", past: "lost", participle: "lost", translation: "perder", pronunciation: "luːz"},
+            {infinitive: "make", past: "made", participle: "made", translation: "hacer/fabricar", pronunciation: "meɪk"},
+            {infinitive: "mean", past: "meant", participle: "meant", translation: "significar", pronunciation: "miːn"},
+            {infinitive: "meet", past: "met", participle: "met", translation: "encontrarse", pronunciation: "miːt"},
+            {infinitive: "pay", past: "paid", participle: "paid", translation: "pagar", pronunciation: "peɪ"},
+            {infinitive: "put", past: "put", participle: "put", translation: "poner", pronunciation: "pʊt"},
+            {infinitive: "read", past: "read", participle: "read", translation: "leer", pronunciation: "riːd"},
+            {infinitive: "ride", past: "rode", participle: "ridden", translation: "montar", pronunciation: "raɪd"},
+            {infinitive: "ring", past: "rang", participle: "rung", translation: "sonar", pronunciation: "rɪŋ"},
+            {infinitive: "rise", past: "rose", participle: "risen", translation: "levantarse", pronunciation: "raɪz"},
+            {infinitive: "run", past: "ran", participle: "run", translation: "correr", pronunciation: "rʌn"},
+            {infinitive: "say", past: "said", participle: "said", translation: "decir", pronunciation: "seɪ"},
+            {infinitive: "see", past: "saw", participle: "seen", translation: "ver", pronunciation: "siː"},
+            {infinitive: "sell", past: "sold", participle: "sold", translation: "vender", pronunciation: "sel"},
+            {infinitive: "send", past: "sent", participle: "sent", translation: "enviar", pronunciation: "send"},
+            {infinitive: "set", past: "set", participle: "set", translation: "establecer", pronunciation: "set"},
+            {infinitive: "shake", past: "shook", participle: "shaken", translation: "agitar", pronunciation: "ʃeɪk"},
+            {infinitive: "shine", past: "shone", participle: "shone", translation: "brillar", pronunciation: "ʃaɪn"},
+            {infinitive: "shoot", past: "shot", participle: "shot", translation: "disparar", pronunciation: "ʃuːt"},
+            {infinitive: "show", past: "showed", participle: "shown/showed", translation: "mostrar", pronunciation: "ʃəʊ"},
+            {infinitive: "shut", past: "shut", participle: "shut", translation: "cerrar", pronunciation: "ʃʌt"},
+            {infinitive: "sing", past: "sang", participle: "sung", translation: "cantar", pronunciation: "sɪŋ"},
+            {infinitive: "sink", past: "sank", participle: "sunk", translation: "hundirse", pronunciation: "sɪŋk"},
+            {infinitive: "sit", past: "sat", participle: "sat", translation: "sentarse", pronunciation: "sæt"},
+            {infinitive: "sleep", past: "slept", participle: "slept", translation: "dormir", pronunciation: "sliːp"},
+            {infinitive: "slide", past: "slid", participle: "slid", translation: "deslizarse", pronunciation: "slaɪd"},
+            {infinitive: "speak", past: "spoke", participle: "spoken", translation: "hablar", pronunciation: "spiːk"},
+            {infinitive: "spend", past: "spent", participle: "spent", translation: "gastar", pronunciation: "spend"},
+            {infinitive: "spin", past: "spun", participle: "spun", translation: "girar", pronunciation: "spɪn"},
+            {infinitive: "spread", past: "spread", participle: "spread", translation: "extender", pronunciation: "spred"},
+            {infinitive: "stand", past: "stood", participle: "stood", translation: "estar de pie", pronunciation: "stænd"},
+            {infinitive: "steal", past: "stole", participle: "stolen", translation: "robar", pronunciation: "stiːl"},
+            {infinitive: "stick", past: "stuck", participle: "stuck", translation: "pegar", pronunciation: "stɪk"},
+            {infinitive: "sting", past: "stung", participle: "stung", translation: "picar", pronunciation: "stɪŋ"},
+            {infinitive: "strike", past: "struck", participle: "struck", translation: "golpear", pronunciation: "straɪk"},
+            {infinitive: "swear", past: "swore", participle: "sworn", translation: "jurar", pronunciation: "sweə"},
+            {infinitive: "sweep", past: "swept", participle: "swept", translation: "barrer", pronunciation: "swiːp"},
+            {infinitive: "swim", past: "swam", participle: "swum", translation: "nadar", pronunciation: "swɪm"},
+            {infinitive: "take", past: "took", participle: "taken", translation: "tomar", pronunciation: "teɪk"},
+            {infinitive: "teach", past: "taught", participle: "taught", translation: "enseñar", pronunciation: "tiːtʃ"},
+            {infinitive: "tear", past: "tore", participle: "torn", translation: "rasgar", pronunciation: "teə"},
+            {infinitive: "tell", past: "told", participle: "told", translation: "contar", pronunciation: "tel"},
+            {infinitive: "think", past: "thought", participle: "thought", translation: "pensar", pronunciation: "θɪŋk"},
+            {infinitive: "throw", past: "threw", participle: "thrown", translation: "lanzar", pronunciation: "θrəʊ"},
+            {infinitive: "understand", past: "understood", participle: "understood", translation: "entender", pronunciation: "ˌʌndəˈstænd"},
+            {infinitive: "wake", past: "woke", participle: "woken", translation: "despertar", pronunciation: "weɪk"},
+            {infinitive: "wear", past: "wore", participle: "worn", translation: "llevar (ropa)", pronunciation: "weə"},
+            {infinitive: "win", past: "won", participle: "won", translation: "ganar", pronunciation: "wɪn"},
+            {infinitive: "wind", past: "wound", participle: "wound", translation: "enrollar", pronunciation: "waɪnd"},
+            {infinitive: "write", past: "wrote", participle: "written", translation: "escribir", pronunciation: "raɪt"}
+        ];
+
+        // Función para generar distractores realistas
+        function generateDistractors(correctAnswer, verbType, allVerbs) {
+            const distractors = [];
+            
+            // Distractor 1: El infinitivo del verbo
+            const verb = allVerbs.find(v => 
+                v.past === correctAnswer || v.participle === correctAnswer
+            );
+            if (verb && verb.infinitive !== correctAnswer) {
+                distractors.push(verb.infinitive);
+            }
+            
+            // Distractor 2: Forma con -ing (gerundio)
+            if (verb) {
+                let gerund = verb.infinitive;
+                if (verb.infinitive.endsWith('e')) {
+                    gerund = verb.infinitive.slice(0, -1) + 'ing';
+                } else {
+                    gerund = verb.infinitive + 'ing';
+                }
+                distractors.push(gerund);
+            }
+            
+            // Distractor 3: Otro tiempo verbal del mismo verbo o de otro verbo similar
+            if (verb) {
+                if (correctAnswer === verb.past && verb.participle !== verb.past) {
+                    distractors.push(verb.participle);
+                } else if (correctAnswer === verb.participle && verb.past !== verb.participle) {
+                    distractors.push(verb.past);
+                } else {
+                    // Buscar un verbo similar con diferente conjugación
+                    const similarVerb = allVerbs.find(v => 
+                        v.infinitive !== verb.infinitive && 
+                        (v.past !== correctAnswer && v.participle !== correctAnswer)
+                    );
+                    if (similarVerb) {
+                        distractors.push(correctAnswer === verb.past ? similarVerb.past : similarVerb.participle);
+                    }
+                }
+            }
+            
+            // Asegurarse de que no haya duplicados y que sean diferentes de la respuesta correcta
+            return [...new Set(distractors)].filter(d => d !== correctAnswer).slice(0, 2);
+        }
+
+        // Generar preguntas con distractores inteligentes
+        function generateQuestions() {
+            const questions = [];
+            
+            // Seleccionar verbos aleatorios para las preguntas
+            const selectedRegularVerbs = [...regularVerbs].sort(() => 0.5 - Math.random()).slice(0, 25);
+            const selectedIrregularVerbs = [...irregularVerbs].sort(() => 0.5 - Math.random()).slice(0, 25);
+            
+            // Generar preguntas para verbos regulares
+            selectedRegularVerbs.forEach(verb => {
+                // Pregunta de pasado simple
+                const pastDistractors = generateDistractors(verb.past, 'past', regularVerbs);
+                questions.push({
+                    q: `El pasado simple de '${verb.infinitive}' es:`,
+                    opts: [verb.past, ...pastDistractors],
+                    answer: verb.past,
+                    audio: `The past simple of ${verb.infinitive} is ${verb.past}.`
+                });
+                
+                // Pregunta de pasado participio
+                const participleDistractors = generateDistractors(verb.participle, 'participle', regularVerbs);
+                questions.push({
+                    q: `El pasado participio de '${verb.infinitive}' es:`,
+                    opts: [verb.participle, ...participleDistractors],
+                    answer: verb.participle,
+                    audio: `The past participle of ${verb.infinitive} is ${verb.participle}.`
+                });
+            });
+            
+            // Generar preguntas para verbos irregulares
+            selectedIrregularVerbs.forEach(verb => {
+                // Pregunta de pasado simple
+                const pastDistractors = generateDistractors(verb.past, 'past', irregularVerbs);
+                questions.push({
+                    q: `El pasado simple de '${verb.infinitive}' es:`,
+                    opts: [verb.past, ...pastDistractors],
+                    answer: verb.past,
+                    audio: `The past simple of ${verb.infinitive} is ${verb.past}.`
+                });
+                
+                // Pregunta de pasado participio
+                const participleDistractors = generateDistractors(verb.participle, 'participle', irregularVerbs);
+                questions.push({
+                    q: `El pasado participio de '${verb.infinitive}' es:`,
+                    opts: [verb.participle, ...participleDistractors],
+                    answer: verb.participle,
+                    audio: `The past participle of ${verb.infinitive} is ${verb.participle}.`
+                });
+            });
+            
+            // Barajar las preguntas
+            return questions.sort(() => 0.5 - Math.random());
+        }
+
+        const questions = generateQuestions();
+
+        let currentQuestion = 0;
+        let correctCount = 0;
+        let incorrectCount = 0;
+        let answered = false;
+        let currentCorrectIndex = -1;
+
+        // --- MOTOR DE AUDIO ---
+        function speak(text) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.9;
+            
+            const avatar = document.getElementById('jorge-avatar');
+            utterance.onstart = () => avatar.classList.add('talking');
+            utterance.onend = () => avatar.classList.remove('talking');
+            
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function showVerbs() {
+            document.getElementById('welcome-screen').style.display = 'none';
+            document.getElementById('verb-screen').style.display = 'block';
+            
+            loadRegularVerbs();
+            loadIrregularVerbs();
+            
+            speak("Hello! I am Jorge. Let's study the English verbs.");
+        }
+
+        function loadRegularVerbs() {
+            const tbody = document.getElementById('regular-verbs-list');
+            tbody.innerHTML = '';
+            
+            regularVerbs.forEach(verb => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <span class="pronunciation" onclick="speak('${verb.infinitive}')">🔊 ${verb.infinitive}</span>
+                        <br><small>[${verb.pronunciation}]</small>
+                    </td>
+                    <td>
+                        <span class="pronunciation" onclick="speak('${verb.past}')">🔊 ${verb.past}</span>
+                    </td>
+                    <td>
+                        <span class="pronunciation" onclick="speak('${verb.participle}')">🔊 ${verb.participle}</span>
+                    </td>
+                    <td>${verb.translation}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function loadIrregularVerbs() {
+            const tbody = document.getElementById('irregular-verbs-list');
+            tbody.innerHTML = '';
+            
+            irregularVerbs.forEach(verb => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <span class="pronunciation" onclick="speak('${verb.infinitive}')">🔊 ${verb.infinitive}</span>
+                        <br><small>[${verb.pronunciation}]</small>
+                    </td>
+                    <td>
+                        <span class="pronunciation" onclick="speak('${verb.past}')">🔊 ${verb.past}</span>
+                    </td>
+                    <td>
+                        <span class="pronunciation" onclick="speak('${verb.participle}')">🔊 ${verb.participle}</span>
+                    </td>
+                    <td>${verb.translation}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function showVerbType(type) {
+            const tabs = document.querySelectorAll('.verb-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            if (type === 'regular') {
+                tabs[0].classList.add('active');
+                document.getElementById('regular-verbs').style.display = 'block';
+                document.getElementById('irregular-verbs').style.display = 'none';
+            } else {
+                tabs[1].classList.add('active');
+                document.getElementById('regular-verbs').style.display = 'none';
+                document.getElementById('irregular-verbs').style.display = 'block';
+            }
+        }
+
+        function startPractice() {
+            document.getElementById('verb-screen').style.display = 'none';
+            document.getElementById('practice-screen').style.display = 'block';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answered = false;
+            const q = questions[currentQuestion];
+            const container = document.getElementById('question-container');
+            
+            // Barajar opciones
+            let optionsWithCorrectFlag = q.opts.map(opt => ({
+                text: opt,
+                isCorrect: opt === q.answer
+            }));
+
+            for (let i = optionsWithCorrectFlag.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [optionsWithCorrectFlag[i], optionsWithCorrectFlag[j]] = [optionsWithCorrectFlag[j], optionsWithCorrectFlag[i]];
+            }
+            
+            currentCorrectIndex = optionsWithCorrectFlag.findIndex(opt => opt.isCorrect);
+            
+            container.innerHTML = `
+                <div class="question-audio" onclick="speak(questions[currentQuestion].audio)">
+                    <p>🎧 <strong>Jorge dice:</strong> (Haz clic para escuchar)</p>
+                </div>
+                <div style="font-size:1.2rem; margin-bottom:20px;">${q.q}</div>
+                <div id="options-list"></div>
+                <div class="feedback" id="feedback"></div>
+            `;
+            
+            optionsWithCorrectFlag.forEach((opt, i) => {
+                const div = document.createElement('div');
+                div.className = 'option';
+                div.textContent = opt.text;
+                div.onclick = () => selectAnswer(i);
+                document.getElementById('options-list').appendChild(div);
+            });
+            
+            speak(q.audio);
+            document.getElementById('progress').textContent = `Pregunta ${currentQuestion + 1} de ${questions.length}`;
+            updateProgressBar();
+            document.getElementById('next-btn').style.display = 'none';
+        }
+        
+        function updateProgressBar() {
+            const progressPercent = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progress-fill').style.width = `${progressPercent}%`;
+        }
+
+        function selectAnswer(selected) {
+            if (answered) return;
+            answered = true;
+            
+            const options = document.querySelectorAll('.option');
+            const feedback = document.getElementById('feedback');
+            
+            if (selected === currentCorrectIndex) {
+                options[selected].classList.add('correct');
+                correctCount++;
+                document.getElementById('correct-count').textContent = correctCount;
+                feedback.innerHTML = "✅ ¡Excelente! Correct answer.";
+                feedback.style.backgroundColor = "#dcfce7";
+                feedback.style.color = "#166534";
+                speak("Excellent! That is correct.");
+            } else {
+                options[selected].classList.add('incorrect');
+                options[currentCorrectIndex].classList.add('correct');
+                incorrectCount++;
+                document.getElementById('incorrect-count').textContent = incorrectCount;
+                feedback.innerHTML = "❌ No es correcto. La respuesta correcta está resaltada.";
+                feedback.style.backgroundColor = "#fee2e2";
+                feedback.style.color = "#991b1b";
+                speak("Not quite. Listen to the correct answer.");
+            }
+            
+            feedback.style.display = 'block';
+            document.getElementById('next-btn').style.display = 'block';
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+        
+        function showResults() {
+            document.getElementById('practice-screen').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'block';
+            
+            const percentage = Math.round((correctCount / questions.length) * 100);
+            document.getElementById('final-score').textContent = `${percentage}%`;
+            
+            let message = "";
+            if (percentage >= 90) {
+                message = "¡Excelente trabajo! Tienes un dominio muy bueno de los verbos en inglés.";
+            } else if (percentage >= 70) {
+                message = "¡Buen trabajo! Has comprendido la mayoría de los tiempos verbales.";
+            } else if (percentage >= 50) {
+                message = "Has aprobado, pero te recomiendo repasar un poco más los verbos.";
+            } else {
+                message = "Necesitas practicar más los verbos en inglés. ¡No te rindas!";
+            }
+            
+            document.getElementById('result-message').textContent = message;
+            speak("You have finished the practice! Great job.");
+        }
+    </script>
+</body>
+</html>
